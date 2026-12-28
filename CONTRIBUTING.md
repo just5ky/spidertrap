@@ -20,16 +20,17 @@ Open a [feature request](https://github.com/just5ky/spidertrap/issues/new?templa
 2. Make your changes.
 3. Test locally:
    ```sh
-   python3 -m py_compile spidertrap.py
+   python3 -m unittest discover -s tests
    docker build -t spidertrap-test .
-   docker run --rm -p 8080:80 spidertrap-test
+   docker run --rm -p 8080:8080 spidertrap-test
    ```
 4. Open a pull request against `latest`.
 
 ## Code style
 
-- Python 3.8+ compatible
-- No external dependencies (stdlib only)
+- Python 3.10+ compatible (CI runs 3.10–3.13)
+- No external dependencies (stdlib only); keep everything in `spidertrap.py`
+- New settings need both an `SPIDERTRAP_*` env var and a `--flag`, documented in the README table
 - No comments explaining *what* the code does — only *why* when non-obvious
 - Use f-strings, context managers, and type hints where practical
 

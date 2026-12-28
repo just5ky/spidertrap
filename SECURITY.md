@@ -23,9 +23,13 @@ You will receive a response within 7 days. If the issue is confirmed, a patch wi
 
 ## Scope
 
-Spidertrap is intentionally an open HTTP server designed to attract malicious bots. It should always be:
-- Run behind a reverse proxy or firewall
-- Isolated from sensitive internal networks
-- Not used as an authenticated service
+Spidertrap is intentionally an open HTTP server that attracts hostile clients and handles hostile input by design: odd requests, scanner payloads and slow clients are expected, not vulnerabilities. Run it isolated from sensitive networks, preferably with the hardened settings in `docker-compose.yml`. Fake credentials in lure content are bogus on purpose.
 
-Vulnerabilities in how it handles attacker-controlled input (e.g. path traversal leading to information disclosure) are in scope.
+In scope:
+- A client escaping the connection, header, path or body limits (global/per-IP caps, 431/414 limits, timeouts, keep-alive cap)
+- Input that crashes, hangs or leaks memory or tasks in the server
+- Reflection of unescaped request data in responses or logs
+- Path traversal or any information disclosure from the host
+- Log injection (client-controlled data breaking out of the JSONL structure)
+
+Out of scope: bots being able to recognise the trap, or spoofing their User-Agent or `X-Forwarded-For` (when `--trust-proxy` is used behind a proxy that does not overwrite it).
