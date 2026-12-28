@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [latest]
+  pull_request:
+    branches: [latest]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python3 -m unittest discover -s tests
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4.2.0
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: spidertrap:ci
+      - name: Smoke test
+        run: |
+          docker run -d --name st -p 8080:8080 spidertrap:ci
+          for i in $(seq 20); do curl -fsS -m 10 -o /dev/null http://127.0.0.1:8080/robots.txt && exit 0; sleep 1; done
+          docker logs st
+          exit 1
