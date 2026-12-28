@@ -1,0 +1,27 @@
+services:
+  spidertrap:
+    image: justsky/spidertrap
+    restart: unless-stopped
+    ports:
+      - "80:8080"
+    volumes:
+      - ./log:/log # must be writable by uid 10001
+      - ./geoip:/geoip:ro # optional GeoLite2 *.mmdb files, see README
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    pids_limit: 128
+    environment:
+      SPIDERTRAP_DELAY_MS: "350"
+      SPIDERTRAP_DRIP_BYTES: "32"
+      SPIDERTRAP_DRIP_INTERVAL_MS: "250"
+      SPIDERTRAP_MAX_CONN: "1000"
+      SPIDERTRAP_MAX_CONN_PER_IP: "20"
+      SPIDERTRAP_SECRET: "change-me"
+      # SPIDERTRAP_TRUST_PROXY: "true" # only behind a reverse proxy you control
+      # SPIDERTRAP_GEOIP_DIR: "/geoip" # default
+      # SPIDERTRAP_METRICS_PORT: "9100" # binds 127.0.0.1 inside the container only

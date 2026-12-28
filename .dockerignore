@@ -1,0 +1,10 @@
+.git
+.github
+.cave
+__pycache__
+*.py[cod]
+*.log
+log
+tests
+*.md
+docker-compose.yml
